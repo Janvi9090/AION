@@ -13,8 +13,15 @@
     "windows": [
       {
         "title": "aion",
-        "width": 800,
-        "height": 600
+        "width": 64,
+        "height": 64,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "center": true
       }
     ],
     "security": {
