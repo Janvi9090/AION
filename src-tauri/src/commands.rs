@@ -107,3 +107,21 @@ pub async fn update_priority(
         .await
         .map_err(|e| e.to_string())
 }
+
+use tauri::{LogicalSize, Size};
+#[tauri::command]
+pub async fn set_panel_state(window: tauri::Window, expanded: bool) -> Result<(), String> {
+    let size = if expanded {
+        LogicalSize::new(800.0, 600.0)
+    } else {
+        LogicalSize::new(64.0, 64.0)
+    };
+
+    window.set_resizable(true).map_err(|e| e.to_string())?;
+    window
+        .set_size(Size::Logical(size))
+        .map_err(|e| e.to_string())?;
+    window.set_resizable(false).map_err(|e| e.to_string())?;
+
+    Ok(())
+}

@@ -30,7 +30,8 @@ pub fn run() {
             commands::complete_task,
             commands::uncomplete_task,
             commands::delete_task,
-            commands::update_priority
+            commands::update_priority,
+            commands::set_panel_state
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

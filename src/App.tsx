@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import aionIcon from "./assets/aion-icon.png";
+
 
 interface Task {
   id: string;
@@ -32,6 +34,7 @@ function formatFullDate(d: Date): string {
 }
 
 function App() {
+  const [isExpanded, setIsExpanded] = useState(false);
   const [allTasks, setAllTasks] = useState<Task[]>([]);
   const [title, setTitle] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -45,8 +48,26 @@ function App() {
   };
 
   useEffect(() => {
-    loadTasks();
-  }, []);
+    if (isExpanded) loadTasks();
+  }, [isExpanded]);
+
+    const handleExpand = async () => {
+    try {
+      await invoke("set_panel_state", { expanded: true });
+    } catch (err) {
+      console.error("set_panel_state failed:", err);
+    }
+    setIsExpanded(true);
+  };
+
+  const handleCollapse = async () => {
+    try {
+      await invoke("set_panel_state", { expanded: false });
+    } catch (err) {
+      console.error("set_panel_state failed:", err);
+    }
+    setIsExpanded(false);
+  };
 
   const selectedISO = toISODate(selectedDate);
 
@@ -104,6 +125,27 @@ function App() {
     setQuery("");
   };
 
+     // ---- COMPACT VIEW ----
+  if (!isExpanded) {
+    return (
+      <div
+        data-tauri-drag-region
+        onClick={handleExpand}
+        className="w-16 h-16 flex items-center justify-center cursor-pointer select-none bg-transparent"
+      >
+        <img
+          src={aionIcon}
+          alt="AION"
+          data-tauri-drag-region
+          className="w-12 h-12 pointer-events-none drop-shadow-lg"
+          draggable={false}
+        />
+      </div>
+    );
+  }
+
+
+  // ---- EXPANDED VIEW ----
   return (
     <div className="h-screen bg-neutral-900 text-white flex flex-col">
       <div className="flex flex-col items-center gap-6 p-8 pb-4">
@@ -116,12 +158,20 @@ function App() {
               <button onClick={() => shiftDay(1)} className="text-neutral-400 hover:text-white px-1">→</button>
             </div>
           </div>
-          <button
-            onClick={() => setShowSearch(!showSearch)}
-            className="text-xs text-neutral-400 hover:text-white border border-neutral-700 rounded px-2 py-1"
-          >
-            Search
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setShowSearch(!showSearch)}
+              className="text-xs text-neutral-400 hover:text-white border border-neutral-700 rounded px-2 py-1"
+            >
+              Search
+            </button>
+            <button
+              onClick={handleCollapse}
+              className="text-xs text-neutral-400 hover:text-white border border-neutral-700 rounded px-2 py-1"
+            >
+              Close
+            </button>
+          </div>
         </div>
 
         <h1 className="text-2xl font-bold">AION</h1>
@@ -173,7 +223,6 @@ function App() {
         </div>
       </div>
 
-      {/* Scrollable task list only */}
       <div className="flex-1 overflow-y-auto px-8 pb-8 flex flex-col items-center">
         <ul className="w-full max-w-md">
           {dayTasks.map((t) => (
